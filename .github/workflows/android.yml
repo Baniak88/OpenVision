@@ -1,0 +1,22 @@
+name: OpenVision TV
+on: [push, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - run: |
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-35" "build-tools;35.0.0"
+          javac -d /tmp/check src/Playlist.java tests/Check.java
+          java -cp /tmp/check pl.openvision.live.Check
+          bash build.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: OpenVision-TV
+          path: out/*.apk
